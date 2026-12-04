@@ -3,7 +3,7 @@ import SwiftUI
 
 @main struct StageChaseMacApp: App {
   @State private var model = AppModel()
-  @State private var showsCodexUsageMenuBarItem = true
+  @AppStorage("codexUsageEnabled") private var codexUsageEnabled = true
   @AppStorage("textScale") private var textScale = 1.0
   @AppStorage("appearancePreference") private var appearancePreference =
     AppAppearancePreference.system.rawValue
@@ -84,7 +84,7 @@ import SwiftUI
           Button("Actual Text Size") { textScale = 1 }.keyboardShortcut("0")
         }
       }
-    MenuBarExtra(isInserted: $showsCodexUsageMenuBarItem) {
+    MenuBarExtra(isInserted: $codexUsageEnabled) {
       CodexUsageMenuBarPanel(service: model.codexUsageService)
         .preferredColorScheme(
           AppAppearancePreference(rawValue: appearancePreference)?.colorScheme)

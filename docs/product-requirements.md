@@ -38,6 +38,12 @@
 - Branches without an upstream, branches behind upstream, missing folders, and
   Git errors must remain visible and must not be presented as pushable.
 
+## Mac Codex usage visibility
+
+- As a Mac user, I want one Codex setting to show or hide Codex usage in both
+  the main sidebar and menu bar, so I can remove the quota display from the app
+  and menu bar together. Hiding it also pauses periodic usage refreshes.
+
 ## Foundation
 
 - As a user, I want to create a board, so that different projects can have

@@ -4,6 +4,7 @@ struct RootView: View {
   @Environment(AppModel.self) private var model
   @Environment(\.undoManager) private var undoManager
   @Environment(\.scenePhase) private var scenePhase
+  @AppStorage("codexUsageEnabled") private var codexUsageEnabled = true
   @State private var phonePath: [PhoneDestination] = []
   @State private var settingsInitialTab: AppSettingsTab = .appearance
   #if os(iOS)
@@ -228,7 +229,7 @@ struct RootView: View {
         openPendingPhoneQuickAction()
       #endif
       #if os(macOS)
-        if scenePhase == .active {
+        if scenePhase == .active && codexUsageEnabled {
           model.codexUsageService.start()
         } else {
           model.codexUsageService.stop()
@@ -286,6 +287,15 @@ struct RootView: View {
         while !Task.isCancelled {
           await model.refreshFromMac()
           try? await Task.sleep(for: .seconds(3))
+        }
+      #endif
+    }
+    .onChange(of: codexUsageEnabled) { _, enabled in
+      #if os(macOS)
+        if enabled && scenePhase == .active {
+          model.codexUsageService.start()
+        } else {
+          model.codexUsageService.stop()
         }
       #endif
     }
@@ -473,6 +483,7 @@ private enum PhoneDestination: Hashable {
 
 struct ProjectSidebar: View {
   @Environment(AppModel.self) private var model
+  @AppStorage("codexUsageEnabled") private var codexUsageEnabled = true
   @Binding var settingsInitialTab: AppSettingsTab
   @State private var dropTargetedProjectID: UUID?
   var onOpen: (() -> Void)?
@@ -486,18 +497,24 @@ struct ProjectSidebar: View {
   #endif
   var body: some View {
     List {
-      Section {
-        #if os(macOS)
-          CodexUsagePanel()
-        #else
+      #if os(macOS)
+        if codexUsageEnabled {
+          Section {
+            CodexUsagePanel()
+          } header: {
+            Text("CODEX USAGE")
+          }
+        }
+      #else
+        Section {
           CodexUsageSummary(
             snapshot: model.codexUsageSnapshot,
             status: model.codexUsageStatus,
             isStale: model.codexUsageIsStale)
-        #endif
-      } header: {
-        Text("CODEX USAGE")
-      }
+        } header: {
+          Text("CODEX USAGE")
+        }
+      #endif
       Section {
         ForEach(model.library.activeProjects) { project in
           let counts = model.library.sidebarCounts(for: project.id)
@@ -1231,6 +1248,7 @@ private struct AppearanceSettingsForm: View {
 #if os(macOS)
 private struct CodexSettingsForm: View {
   @Environment(AppModel.self) private var model
+  @AppStorage("codexUsageEnabled") private var codexUsageEnabled = true
   @AppStorage("codexExecutable") private var executable = ""
 
   var body: some View {
@@ -1253,6 +1271,14 @@ private struct CodexSettingsForm: View {
         Text(
           "Uses a dedicated app-server connection and your existing Codex sign-in. Does not read or display authentication secrets."
         ).stageFont(.caption).foregroundStyle(.secondary)
+      }
+      Section("Codex usage") {
+        Toggle(
+          "Show Codex usage in sidebar and menu bar", isOn: $codexUsageEnabled
+        )
+        .accessibilityIdentifier("codex-usage-visibility")
+        Text("Hiding the displays also pauses periodic usage refreshes.")
+          .stageFont(.caption).foregroundStyle(.secondary)
       }
       Section("Default Codex model") {
         CodexModelFields(

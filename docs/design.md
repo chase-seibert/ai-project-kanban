@@ -43,7 +43,9 @@ also mark the reset-anchored expected remaining point with a red dotted line.
 Session thresholds remain red through 30% and green from 65%. Weekly green
 starts 10 percentage points below the pace marker, while the red cutoff is 30%
 of the expected remaining amount; values between those cutoffs are yellow.
-The Mac menu bar shows one status light for session and weekly capacity: red if
+The Mac sidebar and menu bar Codex usage displays share a visibility setting in
+Codex Settings. Hiding both displays pauses periodic usage refreshes. When shown,
+the Mac menu bar shows one status light for session and weekly capacity: red if
 either quota is red, yellow if neither is red and either is yellow, and green
 only if both are green. Both remaining percentages stay visible. Selecting it
 opens a refreshable usage panel. In the Mac Projects List, refresh and
