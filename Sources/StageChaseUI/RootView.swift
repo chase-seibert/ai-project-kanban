@@ -1638,17 +1638,21 @@ private struct ProjectSidebarProjectRow: View {
     }
     .buttonStyle(.plain)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      "\(project.name)\(project.emoji.map { ", project emoji \($0)" } ?? ""), \(counts.total) items, "
-        + "\(counts.planReview) ready for plan review, "
-        + "\(counts.codeReview) ready for code review, "
-        + "\(modelGitAccessibilityDescription)"
-    )
+    .accessibilityLabel(projectAccessibilityDescription)
     .listRowBackground(
       isDropTargeted
         ? Color.accentColor.opacity(0.22)
         : isSelected ? Color.accentColor.opacity(0.1) : .clear
     )
+  }
+
+  private var projectAccessibilityDescription: String {
+    let emojiDescription = project.emoji.map { ", project emoji \($0)" } ?? ""
+    let projectDescription = "\(project.name)\(emojiDescription), \(counts.total) items"
+    let planReviewDescription = "\(counts.planReview) ready for plan review"
+    let codeReviewDescription = "\(counts.codeReview) ready for code review"
+    let gitDescription = modelGitAccessibilityDescription
+    return "\(projectDescription), \(planReviewDescription), \(codeReviewDescription), \(gitDescription)"
   }
 
   private var modelGitAccessibilityDescription: String {

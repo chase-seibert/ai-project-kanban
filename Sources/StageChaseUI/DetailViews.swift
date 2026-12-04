@@ -630,7 +630,11 @@ struct NewTaskEditor: View {
   var body: some View {
     NavigationStack {
       Form {
-        TextField("What needs doing?", text: $title, axis: .vertical).lineLimit(2...6)
+        #if os(macOS)
+          TextField("What needs doing?", text: $title)
+        #else
+          TextField("What needs doing?", text: $title, axis: .vertical).lineLimit(2...6)
+        #endif
         Picker("Section", selection: $stage) {
           ForEach(WorkflowSection.allCases) { Text($0.title).tag($0) }
         }
@@ -1649,18 +1653,29 @@ struct TaskDetail: View {
     }
   #endif
 
+  @ViewBuilder
+  private var taskTitleField: some View {
+    #if os(macOS)
+      TextField("Title", text: draftBinding(\.title))
+        .stageFont(.title2, weight: .bold)
+        .textFieldStyle(.plain)
+        .focused($focusedEditor, equals: .title)
+        .disabled(model.planFeedbackInFlight.contains(taskID))
+    #else
+      TextField("Title", text: draftBinding(\.title), axis: .vertical)
+        .stageFont(.title2, weight: .bold)
+        .textFieldStyle(.plain)
+        .lineLimit(titleExpanded ? 1...10 : 1...3)
+        .disabled(model.planFeedbackInFlight.contains(taskID))
+    #endif
+  }
+
   private func taskHeader(_ item: WorkItem) -> some View {
     VStack(alignment: .leading, spacing: 10) {
       Text(item.shortID.map { "Task ID \($0)" } ?? "Task ID pending sync")
         .stageFont(.caption, weight: .medium).foregroundStyle(.secondary)
       HStack(alignment: .top) {
-        TextField("Title", text: draftBinding(\.title), axis: .vertical)
-          .stageFont(.title2, weight: .bold).textFieldStyle(.plain)
-          .lineLimit(titleExpanded ? 1...10 : 1...3)
-          #if os(macOS)
-            .focused($focusedEditor, equals: .title)
-          #endif
-          .disabled(model.planFeedbackInFlight.contains(taskID))
+        taskTitleField
         #if os(macOS)
           Button {
             model.selectedTaskID = nil
@@ -1669,10 +1684,12 @@ struct TaskDetail: View {
           }.buttonStyle(.plain).accessibilityLabel("Close task")
         #endif
       }
+      #if os(iOS)
       if item.title.count > 100 {
         Button(titleExpanded ? "Collapse title" : "Expand title") { titleExpanded.toggle() }
           .buttonStyle(.borderless).stageFont(.caption)
       }
+      #endif
       HStack(spacing: 6) {
         Spacer(minLength: 0)
         if item.completed {

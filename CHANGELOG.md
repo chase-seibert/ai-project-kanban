@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04
+
+- Use stable single-line AppKit text fields for Mac task capture and inline title editing. Keep multiline task detail editing on iPhone. This avoids SwiftUI’s vertical text-field update path implicated in a Mac runaway CPU and memory incident.
+
 ## 2026-11-20
 
 - Show each saved Make target as a direct project-header button and run it in

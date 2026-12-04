@@ -421,8 +421,8 @@ struct BoardLane: View {
           #if os(macOS)
             if adding {
               VStack(alignment: .leading, spacing: 10) {
-                TextField("What needs doing?", text: $draft, axis: .vertical)
-                  .textFieldStyle(.plain).lineLimit(2...5).focused($captureFocused)
+                TextField("What needs doing?", text: $draft)
+                  .textFieldStyle(.plain).focused($captureFocused)
                   .onSubmit { save() }
                   .onChange(of: draft) { _, _ in captureError = nil }
                 if let captureError {
@@ -918,7 +918,7 @@ struct TaskCard: View {
       if isEditingTitle {
         #if os(macOS)
           HStack(alignment: .top, spacing: 8) {
-            TextField("Task title", text: $titleDraft, axis: .vertical)
+            TextField("Task title", text: $titleDraft)
               .textFieldStyle(.plain)
               .stageFont(.body, weight: .semibold)
               .foregroundStyle(.primary)
