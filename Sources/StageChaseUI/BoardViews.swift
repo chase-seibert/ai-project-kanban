@@ -647,6 +647,8 @@ struct TaskCard: View {
   @State private var titleDraft = ""
   @State private var savingTitle = false
   @State private var titleSaveMessage: String?
+  @State private var isHovered = false
+  @State private var didCopyTitle = false
   @FocusState private var titleFieldFocused: Bool
 
   private var isEditingTitle: Bool { editingTaskID == item.id }
@@ -676,6 +678,12 @@ struct TaskCard: View {
         if !isFocused { resolveTitleEditing() }
       #endif
     }
+    #if os(macOS)
+      .onHover { hovering in
+        isHovered = hovering
+        if !hovering { didCopyTitle = false }
+      }
+    #endif
     .accessibilityAddTraits(isSelectedForCompletion ? .isSelected : [])
   }
 
@@ -797,6 +805,12 @@ struct TaskCard: View {
   #endif
 
   @ViewBuilder private var taskContextMenu: some View {
+    #if os(macOS)
+      if scope == .board {
+        Button("Copy title", systemImage: "doc.on.doc") { copyTitleToClipboard() }
+        Divider()
+      }
+    #endif
     Button("Edit title", systemImage: "pencil") { beginTitleEditing() }
     Divider()
     if scope == .board, item.section == .implementing,
@@ -1035,6 +1049,19 @@ struct TaskCard: View {
                 "Open task details for \(item.title)\(projectName.map { ", \($0)" } ?? ""); double-click to edit title"
               )
             planIndicator
+            if scope == .board {
+              Button(action: copyTitleToClipboard) {
+                Image(systemName: didCopyTitle ? "checkmark" : "doc.on.doc")
+                  .contentTransition(.symbolEffect(.replace))
+              }
+              .buttonStyle(.borderless)
+              .foregroundStyle(didCopyTitle ? Color.green : Color.secondary)
+              .help(didCopyTitle ? "Copied title" : "Copy task title")
+              .accessibilityLabel(didCopyTitle ? "Task title copied" : "Copy task title")
+              .accessibilityIdentifier("task-copy-title-\(item.id.uuidString)")
+              .opacity(isHovered ? 1 : 0)
+              .accessibilityHidden(!isHovered)
+            }
           }
         #endif
 
@@ -1112,6 +1139,17 @@ struct TaskCard: View {
     Task {
       await model.perform(.setStatus(item.id, status, expectedRevision: item.revision))
     }
+  }
+
+  private func copyTitleToClipboard() {
+    #if os(macOS)
+      NSPasteboard.general.clearContents()
+      guard NSPasteboard.general.setString(item.title, forType: .string) else {
+        model.error = "The task title could not be copied to the clipboard."
+        return
+      }
+      didCopyTitle = true
+    #endif
   }
 
   private func beginTitleEditing() {

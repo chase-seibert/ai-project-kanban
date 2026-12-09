@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08
+
+- Add a hover-only title copy button to Mac Kanban task cards, with a green checkmark confirmation after copying. Keep Copy title in the context menu too.
+
 ## 2026-12-04
 
 - Add a Mac Codex setting to show or hide usage in both the sidebar and menu bar, and pause usage polling while hidden.
